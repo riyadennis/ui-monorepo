@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { PbacApiError, PbacClient } from '@ui-monorepo/pbac';
 import type { Definition, Effect, Op, Policy, Rule } from '@ui-monorepo/pbac';
 import { Button } from '@ui-monorepo/ui';
-
-const client = new PbacClient();
+import { useAuth } from './auth';
 
 const OPS: Op[] = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'in', 'nin', 'matches', 'exists'];
 
@@ -25,6 +24,31 @@ function parseValue(raw: string): unknown {
   }
 }
 
+/** Draft rules for a stored definition; only top-level leaf conditions can be edited here. */
+function draftRules(def: Definition): { rules: DraftRule[]; skipped: number } {
+  const rules: DraftRule[] = [];
+  let skipped = 0;
+  for (const r of def.rules) {
+    if ('field' in r.when) {
+      const v = r.when.value;
+      rules.push({
+        effect: r.effect,
+        field: r.when.field,
+        op: r.when.op,
+        // Show strings bare unless that would re-parse as another type (e.g. "123").
+        value: v === undefined ? '' : typeof v === 'string' && typeof parseValue(v) === 'string' ? v : JSON.stringify(v),
+      });
+    } else {
+      skipped++;
+    }
+  }
+  return { rules, skipped };
+}
+
+/** Example: a rule on the injected subject, evaluated with an input that omits `subject`. */
+const SUBJECT_EXAMPLE_RULES: DraftRule[] = [{ effect: 'allow', field: 'subject.role', op: 'eq', value: 'admin' }];
+const SUBJECT_EXAMPLE_INPUT = '{\n  "action": "read"\n}';
+
 function describeError(err: unknown): string {
   if (err instanceof PbacApiError) return `${err.status}: ${err.message}`;
   if (err instanceof Error) return err.message;
@@ -32,6 +56,13 @@ function describeError(err: unknown): string {
 }
 
 export function PbacPanel() {
+  const { getToken, handleUnauthorized, isAdmin, user } = useAuth();
+  // Every call carries the bearer token; a 401 logs out and redirects to /login?next=...
+  const client = useMemo(
+    () => new PbacClient({ getToken, onUnauthorized: handleUnauthorized }),
+    [getToken, handleUnauthorized],
+  );
+
   const [name, setName] = useState('Admin or Editor');
   const [description, setDescription] = useState('Allow admins, or editors on non-delete actions');
   const [module, setModule] = useState('authz');
@@ -84,6 +115,41 @@ export function PbacPanel() {
       return `Created policy ${policy.id}`;
     });
 
+  const updatePolicy = () =>
+    run(async () => {
+      if (!selected) throw new Error('Select a policy to update.');
+      const policy = await client.updatePolicy(selected.id, { name, description, definition });
+      setSelected(policy);
+      setPolicies((prev) => prev.map((p) => (p.id === policy.id ? policy : p)));
+      return `Updated policy ${policy.id}`;
+    });
+
+  const loadIntoForm = (p: Policy) => {
+    if (!p.definition) {
+      setStatus({ text: 'This policy has no structured definition (legacy raw Rego), so it cannot be edited here.', error: true });
+      return;
+    }
+    const { rules: loaded, skipped } = draftRules(p.definition);
+    setName(p.name);
+    setDescription(p.description);
+    setModule(p.definition.module);
+    setDefaultDecision(p.definition.default ?? 'deny');
+    setRules(loaded);
+    setStatus({
+      text: skipped
+        ? `Loaded ${p.name}; ${skipped} nested rule(s) (all/any/not) can't be edited here and would be dropped on update.`
+        : `Loaded ${p.name} into the form.`,
+      error: skipped > 0,
+    });
+  };
+
+  const applySubjectExample = () => {
+    setName('Admins only (by subject.role)');
+    setDescription('Allow when the evaluating subject has the admin role');
+    setRules(SUBJECT_EXAMPLE_RULES);
+    setEvalInput(SUBJECT_EXAMPLE_INPUT);
+  };
+
   const listPolicies = () =>
     run(async () => {
       const result = await client.listPolicies();
@@ -124,9 +190,15 @@ export function PbacPanel() {
     <section style={{ marginTop: '2.5rem' }}>
       <h2>pbac policy API</h2>
       <p style={{ color: '#666' }}>
-        Builds a structured <code>definition</code> and calls the pbac REST API via the{' '}
-        <code>/api</code> dev proxy.
+        Builds a structured <code>definition</code> and calls the pbac REST API via{' '}
+        <code>/api/pbac</code>, signed in as <strong>{user?.email}</strong>.
       </p>
+      {!isAdmin && (
+        <p style={note}>
+          Read-only: your role is <code>{user?.role ?? 'user'}</code>. You can list, view and evaluate policies;
+          creating, updating and deleting them needs the <code>admin</code> role.
+        </p>
+      )}
 
       <div style={{ display: 'grid', gap: '0.5rem', marginBottom: '1rem' }}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="name" style={input} />
@@ -175,13 +247,23 @@ export function PbacPanel() {
         onClick={() => setRules((prev) => [...prev, { effect: 'allow', field: '', op: 'eq', value: '' }])}
       >
         Add rule
+      </Button>{' '}
+      <Button variant="secondary" onClick={applySubjectExample}>
+        Example: rule on subject.role
       </Button>
 
       <h3 style={{ margin: '1.25rem 0 0.5rem' }}>Request body</h3>
       <pre style={pre}>{JSON.stringify({ name, description, definition }, null, 2)}</pre>
 
       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
-        <Button onClick={createPolicy} disabled={busy}>Create policy</Button>
+        {isAdmin && (
+          <>
+            <Button onClick={createPolicy} disabled={busy}>Create policy</Button>
+            <Button onClick={updatePolicy} disabled={busy || !selected} title={selected ? `Overwrite ${selected.name}` : 'Select a policy first'}>
+              Update selected
+            </Button>
+          </>
+        )}
         <Button variant="secondary" onClick={listPolicies} disabled={busy}>List policies</Button>
       </div>
 
@@ -197,9 +279,11 @@ export function PbacPanel() {
                 {p.name}
               </button>{' '}
               <span style={{ color: '#888', fontSize: 12 }}>{p.id}</span>{' '}
-              <button onClick={() => deletePolicy(p.id)} style={remove} aria-label="delete policy">
-                ×
-              </button>
+              {isAdmin && (
+                <button onClick={() => deletePolicy(p.id)} disabled={busy} style={remove} aria-label="delete policy">
+                  ×
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -208,6 +292,13 @@ export function PbacPanel() {
       {selected && (
         <div style={{ marginTop: '1rem' }}>
           <h3>Selected: {selected.name}</h3>
+          {isAdmin && (
+            <p style={{ margin: '0 0 0.5rem' }}>
+              <button onClick={() => loadIntoForm(selected)} style={linkButton}>
+                Load into form to edit
+              </button>
+            </p>
+          )}
           {selected.content && (
             <>
               <p style={{ color: '#666', margin: '0 0 0.25rem' }}>Compiled Rego (from the server):</p>
@@ -216,6 +307,18 @@ export function PbacPanel() {
           )}
 
           <h3 style={{ margin: '1rem 0 0.5rem' }}>Evaluate</h3>
+          <p style={{ color: '#666', margin: '0 0 0.5rem', fontSize: 14, lineHeight: 1.6 }}>
+            If the input has no <code>subject</code> key, the server evaluates it as you: it adds{' '}
+            <code>input.subject = {'{'}id, email, role{'}'}</code> from your token
+            {user ? (
+              <>
+                {' '}(currently <code>role: "{user.role}"</code>)
+              </>
+            ) : null}
+            . So a rule like <code>subject.role eq "admin"</code> with input{' '}
+            <code>{'{"action": "read"}'}</code> tests the policy against your own role. Include{' '}
+            <code>subject</code> yourself to test someone else.
+          </p>
           <textarea value={evalInput} onChange={(e) => setEvalInput(e.target.value)} rows={4} style={{ ...input, width: '100%', fontFamily: 'monospace' }} />
           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
             <input
@@ -237,6 +340,15 @@ const input: React.CSSProperties = {
   padding: '0.4rem 0.6rem',
   borderRadius: 6,
   border: '1px solid #ccc',
+  fontSize: 14,
+};
+
+const note: React.CSSProperties = {
+  background: '#fff8e5',
+  border: '1px solid #f0dca0',
+  color: '#6b5300',
+  borderRadius: 6,
+  padding: '0.5rem 0.75rem',
   fontSize: 14,
 };
 

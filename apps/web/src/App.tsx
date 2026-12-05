@@ -8,6 +8,9 @@ import { BlogPost } from './pages/BlogPost';
 import { Playground } from './pages/Playground';
 import { RegoPanel } from './RegoPanel';
 import { PbacPanel } from './PbacPanel';
+import { RequireAuth } from './RequireAuth';
+import { Login } from './pages/Login';
+import { Register } from './pages/Register';
 
 export function App() {
   return (
@@ -20,7 +23,16 @@ export function App() {
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/playground" element={<Playground />} />
         <Route path="/playground/rego" element={<RegoPanel />} />
-        <Route path="/playground/pbac" element={<PbacPanel />} />
+        <Route
+          path="/playground/pbac"
+          element={
+            <RequireAuth>
+              <PbacPanel />
+            </RequireAuth>
+          }
+        />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         {/* Legacy redirects */}
         <Route path="/rego" element={<Navigate to="/playground/rego" replace />} />

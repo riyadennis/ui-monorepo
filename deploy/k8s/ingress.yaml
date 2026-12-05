@@ -1,3 +1,4 @@
+# SUPERSEDED by k8s-engine/platform (github.com/riyadennis/k8s-engine/tree/main/platform); kept for reference only.
 # Routes the domain to the web Service and terminates TLS (cert from cert-manager).
 # All traffic hits web; nginx inside the web pod proxies /api to the pbac Service.
 # Replace riyadennis.com with your domain.

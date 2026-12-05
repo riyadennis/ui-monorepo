@@ -5,8 +5,17 @@ COPY . .
 RUN npm ci
 RUN npm run build -w @ui-monorepo/web
 
-# Serve the static build with nginx; /api is proxied to the pbac Service.
+# Serve the static build with nginx. /api/identity/* and /api/pbac/* are proxied
+# to the backends; the config is rendered from a template at container start
+# (official image entrypoint: /etc/nginx/templates/*.template -> conf.d/ via envsubst).
 FROM nginx:1.27-alpine
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+# NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 makes the entrypoint export NGINX_LOCAL_RESOLVERS
+# (from /etc/resolv.conf) for the template's `resolver` line. The upstreams are
+# host:port; override them per environment (k8s needs FQDNs, see the template).
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 \
+    IDENTITY_UPSTREAM=identity-server:8090 \
+    PBAC_UPSTREAM=pbac:8080
+COPY apps/web/nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY apps/web/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80

@@ -1,5 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { profile, socials } from './content';
+import { loginPath, useAuth } from './auth';
 
 const navItems = [
   { to: '/', label: 'Home', end: true },
@@ -10,6 +11,10 @@ const navItems = [
 ];
 
 export function Layout() {
+  const { status, user, logout } = useAuth();
+  const location = useLocation();
+  const onAuthPage = location.pathname === '/login' || location.pathname === '/register';
+
   return (
     <div style={page}>
       <header style={header}>
@@ -22,6 +27,19 @@ export function Layout() {
               {item.label}
             </NavLink>
           ))}
+          {status === 'authenticated' && user ? (
+            <span style={account}>
+              <span style={{ color: '#555', fontSize: 14 }}>{user.email}</span>
+              <span style={roleBadge(user.role === 'admin')}>{user.role}</span>
+              <button onClick={logout} style={signOut}>
+                Sign out
+              </button>
+            </span>
+          ) : status === 'anonymous' && !onAuthPage ? (
+            <NavLink to={loginPath(location.pathname + location.search)} style={navLinkStyle}>
+              Sign in
+            </NavLink>
+          ) : null}
         </nav>
       </header>
 
@@ -75,7 +93,32 @@ const header: React.CSSProperties = {
 
 const brand: React.CSSProperties = { fontWeight: 800, fontSize: 18, color: '#1a1a1a' };
 
-const nav: React.CSSProperties = { display: 'flex', gap: '1.25rem', flexWrap: 'wrap' };
+const nav: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' };
+
+const account: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '0.5rem' };
+
+function roleBadge(admin: boolean): React.CSSProperties {
+  return {
+    background: admin ? '#fff4e0' : '#f0f0ff',
+    color: admin ? '#a35d00' : '#4a4ac0',
+    padding: '0.15rem 0.55rem',
+    borderRadius: 999,
+    fontSize: 12,
+    fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+  };
+}
+
+const signOut: React.CSSProperties = {
+  border: 'none',
+  background: 'none',
+  padding: 0,
+  color: '#555',
+  fontWeight: 600,
+  fontSize: 15,
+  cursor: 'pointer',
+};
 
 const main: React.CSSProperties = { flex: 1, padding: '2rem 0' };
 

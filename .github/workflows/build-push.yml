@@ -11,7 +11,9 @@ permissions:
   contents: read
 
 env:
-  IMAGE: public.ecr.aws/riyadennis/ui-monorepo
+  # Registry alias comes from the repo variable ECR_PUBLIC_ALIAS
+  # (Settings → Secrets and variables → Actions → Variables). Set it to m2t8k7b3.
+  IMAGE: public.ecr.aws/${{ vars.ECR_PUBLIC_ALIAS }}/ui-monorepo
   AWS_REGION: us-east-1 # Public ECR's API lives only in us-east-1
 
 jobs:

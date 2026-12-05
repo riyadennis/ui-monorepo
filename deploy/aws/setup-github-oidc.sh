@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 #
-# One-time IAM setup so the GitHub Actions workflow (.github/workflows/build-push.yml)
-# can push images to ECR Public via OIDC — no long-lived AWS keys in GitHub.
+# One-time IAM setup so the GitHub Actions workflows (.github/workflows/build-push.yml
+# here, and the equivalent workflows in the identity-server and pbac repos) can push
+# images to ECR Public via OIDC — no long-lived AWS keys in GitHub.
 #
 # Creates:
 #   1. A GitHub OIDC identity provider (token.actions.githubusercontent.com)
-#   2. An IAM role (github-actions-ecr) that trusts that provider, scoped to this
-#      repo, with permissions to push to ECR Public.
+#   2. An IAM role (github-actions-ecr) that trusts that provider, scoped to the
+#      repos in GITHUB_REPOS, with permissions to push to their ECR Public repos.
 #
 # Run once with an AWS identity that can manage IAM (e.g. an admin profile):
 #   ./deploy/aws/setup-github-oidc.sh
@@ -16,7 +17,14 @@ set -euo pipefail
 
 # ---- Config ----------------------------------------------------------------
 ACCOUNT_ID="328411615730"
-GITHUB_REPO="riyadennis/ui-monorepo"   # owner/repo the role will trust
+# owner/repo of every GitHub repo whose Actions runs may assume the role.
+GITHUB_REPOS=(
+  "riyadennis/ui-monorepo"
+  "riyadennis/identity-server"
+  "riyadennis/pbac"
+)
+# Public ECR repositories (public.ecr.aws/riyadennis/<name>) the role may push to.
+ECR_REPOS=(ui-monorepo identity-server pbac)
 ROLE_NAME="github-actions-ecr"
 OIDC_URL="token.actions.githubusercontent.com"
 OIDC_ARN="arn:aws:iam::${ACCOUNT_ID}:oidc-provider/${OIDC_URL}"
@@ -36,9 +44,32 @@ else
 fi
 
 echo "==> 2/3  Creating / updating the IAM role trust policy"
-# Trust: only GitHub Actions runs from this repo may assume the role.
-# Scope is repo:<owner>/<repo>:* (any branch/tag/workflow_dispatch). Tighten to
-# e.g. "repo:${GITHUB_REPO}:ref:refs/heads/main" to restrict to the main branch.
+# Trust: only GitHub Actions runs from the repos in GITHUB_REPOS may assume the role.
+#
+# We match on the `repository` claim rather than `sub`. On repos with GitHub's
+# immutable-ID subject format, `sub` looks like
+#   repo:owner@<ownerID>/repo@<repoID>:ref:refs/heads/main
+# which breaks a plain "repo:owner/repo:*" StringLike. The `repository` claim
+# stays clean (owner/repo), so StringEquals on it is exact and robust. This
+# trusts any branch/tag from the repos; add a `:ref` condition to restrict further.
+# A list of values in one condition key matches if the claim equals ANY of them.
+
+# JSON array of quoted strings from the arguments: "a", "b", "c"
+json_list() {
+  local out="" item
+  for item in "$@"; do
+    out="${out:+${out}, }\"${item}\""
+  done
+  printf '%s' "$out"
+}
+
+TRUSTED_REPOS_JSON="$(json_list "${GITHUB_REPOS[@]}")"
+ECR_REPO_ARNS=()
+for repo in "${ECR_REPOS[@]}"; do
+  ECR_REPO_ARNS+=("arn:aws:ecr-public::${ACCOUNT_ID}:repository/${repo}")
+done
+ECR_REPO_ARNS_JSON="$(json_list "${ECR_REPO_ARNS[@]}")"
+
 TRUST_POLICY=$(cat <<JSON
 {
   "Version": "2012-10-17",
@@ -49,10 +80,8 @@ TRUST_POLICY=$(cat <<JSON
       "Action": "sts:AssumeRoleWithWebIdentity",
       "Condition": {
         "StringEquals": {
-          "${OIDC_URL}:aud": "sts.amazonaws.com"
-        },
-        "StringLike": {
-          "${OIDC_URL}:sub": "repo:${GITHUB_REPO}:*"
+          "${OIDC_URL}:aud": "sts.amazonaws.com",
+          "${OIDC_URL}:repository": [ ${TRUSTED_REPOS_JSON} ]
         }
       }
     }
@@ -74,8 +103,9 @@ fi
 
 echo "==> 3/3  Attaching ECR Public push permissions"
 # GetAuthorizationToken + GetServiceBearerToken are required for `docker login`
-# to ECR Public; the rest cover creating repos and pushing image layers.
-PERMISSIONS_POLICY=$(cat <<'JSON'
+# to ECR Public; the rest cover creating repos and pushing image layers, scoped
+# to the repos in ECR_REPOS (ECR Public ARNs have no region).
+PERMISSIONS_POLICY=$(cat <<JSON
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -89,10 +119,17 @@ PERMISSIONS_POLICY=$(cat <<'JSON'
       "Resource": "*"
     },
     {
+      "Sid": "ECRPublicDescribe",
+      "Effect": "Allow",
+      "Action": [
+        "ecr-public:DescribeRepositories"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "ECRPublicPush",
       "Effect": "Allow",
       "Action": [
-        "ecr-public:DescribeRepositories",
         "ecr-public:CreateRepository",
         "ecr-public:BatchCheckLayerAvailability",
         "ecr-public:InitiateLayerUpload",
@@ -100,7 +137,7 @@ PERMISSIONS_POLICY=$(cat <<'JSON'
         "ecr-public:CompleteLayerUpload",
         "ecr-public:PutImage"
       ],
-      "Resource": "*"
+      "Resource": [ ${ECR_REPO_ARNS_JSON} ]
     }
   ]
 }
@@ -110,8 +147,9 @@ JSON
 aws iam put-role-policy --role-name "$ROLE_NAME" \
   --policy-name "ecr-public-push" \
   --policy-document "$PERMISSIONS_POLICY"
-echo "    attached inline policy: ecr-public-push"
+echo "    attached inline policy: ecr-public-push (${ECR_REPOS[*]})"
 
 echo
-echo "Done. Role ARN for the workflow:"
+echo "Done. Trusted repos: ${GITHUB_REPOS[*]}"
+echo "Role ARN for the workflows:"
 echo "  arn:aws:iam::${ACCOUNT_ID}:role/${ROLE_NAME}"

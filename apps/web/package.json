@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ui-monorepo/identity": "*",
     "@ui-monorepo/pbac": "*",
     "@ui-monorepo/rego": "*",
     "@ui-monorepo/ui": "*",

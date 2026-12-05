@@ -1,3 +1,4 @@
+# SUPERSEDED by k8s-engine/platform (github.com/riyadennis/k8s-engine/tree/main/platform); kept for reference only.
 # Let's Encrypt issuer for cert-manager (HTTP-01 solver via the nginx ingress).
 # Replace the email with your own.
 apiVersion: cert-manager.io/v1
