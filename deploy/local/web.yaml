@@ -1,0 +1,40 @@
+# web: nginx serving the SPA + proxying /api/identity and /api/pbac. The upstreams
+# MUST be FQDNs — nginx's `resolver` ignores the pod's search domains, so a bare
+# "identity-server:8090" would not resolve (see CLAUDE.md).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: portfolio-local
+  labels: { app: web }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: web
+          image: local/web:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: IDENTITY_UPSTREAM, value: "identity-server.portfolio-local.svc.cluster.local:8090" }
+            - { name: PBAC_UPSTREAM, value: "pbac.portfolio-local.svc.cluster.local:8080" }
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: portfolio-local
+spec:
+  selector: { app: web }
+  ports:
+    - { port: 80, targetPort: 80 }

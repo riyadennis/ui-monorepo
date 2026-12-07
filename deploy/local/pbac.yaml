@@ -1,0 +1,52 @@
+# pbac: verifies the RS256 JWT with identity-server's PUBLIC key (same jwt-keys
+# Secret, public.pem only). AUTH_DISABLED=false so real verification is on.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pbac
+  namespace: portfolio-local
+  labels: { app: pbac }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: pbac }
+  template:
+    metadata:
+      labels: { app: pbac }
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z postgres 5432; do echo waiting for postgres; sleep 2; done"]
+      containers:
+        - name: pbac
+          image: local/pbac:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: ENV, value: dev }
+            - { name: PORT, value: "8080" }
+            - { name: DATABASE_URL, value: "postgres://pbac:pbac@postgres:5432/pbac?sslmode=disable" }
+            - { name: AUTH_DISABLED, value: "false" }
+            - { name: JWT_PUBLIC_KEY_PATH, value: /var/keys/public.pem }
+            - { name: JWT_ISSUER, value: identity-server }
+            - { name: JWT_AUDIENCE, value: pbac }
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - { name: jwt-keys, mountPath: /var/keys, readOnly: true }
+      volumes:
+        - name: jwt-keys
+          secret:
+            secretName: jwt-keys
+            items:
+              - { key: public.pem, path: public.pem }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pbac
+  namespace: portfolio-local
+spec:
+  selector: { app: pbac }
+  ports:
+    - { port: 8080, targetPort: 8080 }

@@ -1,0 +1,5 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+# Single-node local cluster for the full-stack end-to-end run.
+nodes:
+  - role: control-plane

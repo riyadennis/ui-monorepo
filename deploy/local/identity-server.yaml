@@ -1,0 +1,59 @@
+# identity-server: issues RS256 JWTs, signing with the private key from the
+# jwt-keys Secret at KEY_PATH (/var/keys/); pbac verifies with the same public key.
+#
+# Uses the PUBLISHED Postgres-based image from ECR Public (multi-arch), not a local
+# build. Connects to the shared "postgres" Service, database "identity-server".
+# ISSUER/AUDIENCE set the token's iss/aud, which must match pbac's JWT_ISSUER/JWT_AUDIENCE.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-server
+  namespace: portfolio-local
+  labels: { app: identity-server }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: identity-server }
+  template:
+    metadata:
+      labels: { app: identity-server }
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z postgres 5432; do echo waiting for postgres; sleep 2; done"]
+      containers:
+        - name: identity-server
+          image: public.ecr.aws/m2t8k7b3/identity-server:2.9.0
+          imagePullPolicy: Always
+          env:
+            - { name: ENV, value: dev }
+            - { name: REST_PORT, value: "8090" }
+            - { name: POSTGRES_HOST, value: postgres }
+            - { name: POSTGRES_PORT, value: "5432" }
+            - { name: POSTGRES_USERNAME, value: identity-server }
+            - { name: POSTGRES_PASSWORD, value: password }
+            - { name: POSTGRES_DATABASE, value: identity-server }
+            - { name: POSTGRES_SSLMODE, value: disable }
+            - { name: ISSUER, value: identity-server }
+            - { name: AUDIENCE, value: pbac }
+            - { name: KEY_PATH, value: /var/keys/ }
+            - { name: MIGRATION_PATH, value: /home/webuser/migrations }
+          ports:
+            - containerPort: 8090
+          volumeMounts:
+            - { name: jwt-keys, mountPath: /var/keys, readOnly: true }
+      volumes:
+        - name: jwt-keys
+          secret:
+            secretName: jwt-keys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-server
+  namespace: portfolio-local
+spec:
+  selector: { app: identity-server }
+  ports:
+    - { port: 8090, targetPort: 8090 }

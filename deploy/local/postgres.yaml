@@ -1,0 +1,63 @@
+# One Postgres instance serving BOTH backends:
+#   - database "pbac"            (primary, created by POSTGRES_* below) for pbac
+#   - database "identity-server" (created by the init script) for identity-server
+# Ephemeral (emptyDir): on pod restart the data dir resets and the init script
+# re-runs, so both databases are recreated and the backends re-run migrations.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-initdb
+  namespace: portfolio-local
+data:
+  # Runs once on an empty data dir (official image /docker-entrypoint-initdb.d).
+  10-identity-db.sql: |
+    CREATE USER "identity-server" WITH PASSWORD 'password';
+    CREATE DATABASE "identity-server" OWNER "identity-server";
+    GRANT ALL PRIVILEGES ON DATABASE "identity-server" TO "identity-server";
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: portfolio-local
+  labels: { app: postgres }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_DB, value: pbac }
+            - { name: POSTGRES_USER, value: pbac }
+            - { name: POSTGRES_PASSWORD, value: pbac }
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "pbac"] }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: initdb, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: initdb
+          configMap:
+            name: postgres-initdb
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: portfolio-local
+spec:
+  selector: { app: postgres }
+  ports:
+    - { port: 5432, targetPort: 5432 }

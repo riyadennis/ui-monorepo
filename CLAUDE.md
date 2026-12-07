@@ -57,11 +57,19 @@ The API consumes **structured policy definitions** (module/default/rules with fi
 
 ## Deployment
 
-The target is a **single-node k3s cluster on EC2** (a learning exercise), not a PaaS. `deploy/README.md` is the authoritative runbook; `deploy/k8s/` holds the manifests. Key points:
+There are two deployment paths. `deploy/k8s/` (the EC2/k3s runbook in `deploy/README.md`) is **superseded by the `k8s-engine/platform` repo** and kept for reference only. `deploy/local/` is the live, working one (see below). Key points for the EC2/ECR path:
 - Images go to **public ECR** under alias `m2t8k7b3` (`public.ecr.aws/m2t8k7b3/ui-monorepo` for web, `.../pbac` and `.../identity-server` for the backends). Public images need no imagePullSecret. CI reads the alias from the `ECR_PUBLIC_ALIAS` repo variable.
 - CI (`.github/workflows/build-push.yml`) builds the web image and pushes to ECR, authenticating to AWS via **GitHub OIDC** (no stored keys). `deploy/aws/setup-github-oidc.sh` provisions the OIDC provider + IAM role once.
 - OIDC gotcha seen in practice: this repo's OIDC `sub` claim uses the immutable-ID format (`repo:owner@<id>/repo@<id>:...`), so the IAM trust policy matches on the clean `repository` claim, not `sub`.
 - nginx resolves the backend hostnames per request (variables + `resolver`), so `web` starts even if `identity-server` or `pbac` isn't deployed yet; their `/api/*` paths return 502 until they are.
+
+### Local end-to-end (`deploy/local/`)
+
+Runs the **whole stack on a local kind cluster** (namespace `portfolio-local`): `deploy/local/up.sh` creates the cluster, builds `web` + `pbac` locally and `kind load`s them (host arch — avoids the ECR images being amd64-only vs arm64 Mac nodes), pulls **`identity-server` from ECR** (multi-arch, pinned to a version tag like `2.9.0`), then applies the manifests. `down.sh` deletes the cluster. Access via `kubectl -n portfolio-local port-forward svc/web 8080:80`. Specifics worth knowing:
+- **One Postgres, two databases**: `pbac` (primary) and `identity-server` (created by an initdb ConfigMap in `postgres.yaml`). identity-server uses Postgres (`POSTGRES_*` env) — it migrated off MySQL; there is no MySQL.
+- **Shared RSA keypair**: `up.sh` creates the `jwt-keys` Secret from the identity-server repo's `private.pem`/`public.pem`; identity-server signs with it, pbac verifies with the public half.
+- **Issuer/audience must line up**: identity-server's `ISSUER`/`AUDIENCE` env set the token's `iss`/`aud`, which must equal pbac's `JWT_ISSUER`/`JWT_AUDIENCE` (`identity-server` / `pbac`) — pbac rejects a token whose `iss` doesn't match.
+- Databases are ephemeral (`emptyDir`); both backends re-run migrations on start.
 
 ## Conventions
 
