@@ -54,8 +54,9 @@ cat <<EOF
 
 Stack is up in namespace '$NS'. Open it with a port-forward:
 
-  kubectl -n $NS port-forward svc/web 8080:80
+  kubectl -n $NS port-forward svc/web 18080:80
 
-then browse http://localhost:8080  (API at /api/identity/* and /api/pbac/*).
+then browse http://localhost:18080  (API at /api/identity/* and /api/pbac/*).
+(Port 18080 avoids the common 8080 clash with Docker Desktop / local servers.)
 Tear down with: deploy/local/down.sh
 EOF

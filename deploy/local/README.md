@@ -8,14 +8,16 @@ images and in-cluster databases instead of ECR + RDS, and no TLS/ingress.
 ## What runs
 
 ```
-kubectl port-forward svc/web 8080:80
+kubectl port-forward svc/web 18080:80
         │
    web (nginx: SPA + /api proxy)
-        ├─ /api/identity/*  →  identity-server (:8090)  →  MySQL
-        └─ /api/pbac/*      →  pbac (:8080)             →  Postgres
-                                   ▲
-            both mount the same jwt-keys Secret: identity-server signs
-            with private.pem, pbac verifies with public.pem
+        ├─ /api/identity/*  →  identity-server (:8090)  ┐
+        └─ /api/pbac/*      →  pbac (:8080)             │
+                                   ▲                    │
+            both mount the same jwt-keys Secret:        ▼
+            identity-server signs with private.pem,   one Postgres
+            pbac verifies with public.pem             ├─ db "pbac"
+                                                      └─ db "identity-server"
 ```
 
 ## Prerequisites
@@ -29,19 +31,21 @@ kubectl port-forward svc/web 8080:80
 
 ```bash
 ./deploy/local/up.sh                       # build, load, apply, wait
-kubectl -n portfolio-local port-forward svc/web 8080:80
-open http://localhost:8080
+kubectl -n portfolio-local port-forward svc/web 18080:80   # 8080 often clashes with Docker Desktop
+open http://localhost:18080
 ./deploy/local/down.sh                     # delete the cluster
 ```
 
 ## How it differs from production (and why)
 
-- **Images are built locally and `kind load`ed**, not pulled from ECR. This avoids
-  the registry round-trip *and* the arch mismatch — the ECR `ui-monorepo` image is
-  `linux/amd64`, but kind nodes on Apple Silicon are arm64, so a pulled image would
-  `exec format error`. Local builds match the host arch.
-- **In-cluster MySQL + Postgres** (ephemeral `emptyDir`) replace RDS. Data resets on
-  pod restart; both backends re-run migrations on startup.
+- **web and pbac are built locally and `kind load`ed** (host arch); **identity-server
+  is pulled from ECR** (multi-arch, pinned to a version tag). Building web/pbac locally
+  sidesteps an arch trap — the ECR `ui-monorepo` image is `linux/amd64`, but kind nodes
+  on Apple Silicon are arm64, so a pulled amd64 image would `exec format error`. The
+  identity-server ECR image is multi-arch, so its arm64 variant pulls cleanly.
+- **One in-cluster Postgres with two databases** (`pbac` + `identity-server`, via an
+  initdb ConfigMap), replacing RDS. Ephemeral (`emptyDir`): data resets on pod restart
+  and both backends re-run migrations on startup.
 - **No TLS / ingress / cert-manager** — Let's Encrypt can't validate localhost.
   Access is via `port-forward`.
 - **A fixed RSA keypair** (from the identity-server repo's `private.pem`/`public.pem`)
