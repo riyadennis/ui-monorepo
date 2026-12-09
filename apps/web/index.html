@@ -5,46 +5,219 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Riya Dennis — backend systems engineer specialising in Go and Kubernetes." />
     <title>Riya Dennis</title>
+
+    <!-- Set the theme before first paint to avoid a flash of the wrong theme. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ui-monorepo.theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap"
+      rel="stylesheet"
+    />
+
     <style>
+      :root {
+        --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --bg: #f4f2ec;
+        --surface: #faf8f2;
+        --ink: #2b2a27;
+        --body: #3b3833;
+        --body-muted: #4c4842;
+        --muted: #6b6560;
+        --subtle: #8a847c;
+        --faint: #9c958c;
+        --border: #e4dfd4;
+        --rail-active: #e8e3d7;
+
+        --accent: #4f46e5; /* interactive foreground (links, active) */
+        --accent-solid: #4f46e5; /* button background */
+        --on-accent: #ffffff;
+        --accent-soft: #e9e7fb;
+        --accent-soft-text: #4a43c7;
+        --chip: #ece7db;
+        --chip-text: #5a554d;
+        --admin-soft: #f6e8d2;
+        --admin-text: #8a5a12;
+      }
+
+      :root[data-theme='dark'] {
+        --bg: #1b1a17;
+        --surface: #232220;
+        --ink: #e9e6df;
+        --body: #cfcbc2;
+        --body-muted: #b7b2a8;
+        --muted: #968f85;
+        --subtle: #7f796f;
+        --faint: #6b655c;
+        --border: #302e29;
+        --rail-active: #2a2824;
+
+        --accent: #a8a3ff;
+        --accent-solid: #5b53ec;
+        --on-accent: #ffffff;
+        --accent-soft: #2a2740;
+        --accent-soft-text: #c2bfff;
+        --chip: #262420;
+        --chip-text: #b4afa5;
+        --admin-soft: #3a2e1b;
+        --admin-text: #e4b979;
+      }
+
       * { box-sizing: border-box; }
-      body { margin: 0; background: #fff; }
-      a:hover { opacity: 0.85; }
-      .prose { line-height: 1.75; color: #2a2a2a; }
-      .prose h1 { font-size: 2rem; }
-      .prose h2 { font-size: 1.4rem; margin-top: 2rem; }
-      .prose h3 { font-size: 1.15rem; margin-top: 1.5rem; }
-      .prose p, .prose li { font-size: 1.02rem; }
+      html { color-scheme: light dark; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--body);
+        font-family: var(--font-serif);
+        font-size: 18px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+      h1, h2, h3 { color: var(--ink); line-height: 1.2; }
+      a { color: var(--accent); transition: opacity 0.15s ease; }
+      a:hover { opacity: 0.8; }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+
+      /* Skip link: visually hidden until focused. */
+      .skip-link {
+        position: absolute;
+        left: 8px;
+        top: -48px;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 0.5rem 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        z-index: 100;
+        transition: top 0.15s ease;
+      }
+      .skip-link:focus { top: 8px; }
+
+      /* --- App shell: fixed left icon rail + centered content column --- */
+      .app-shell { min-height: 100vh; padding-left: 72px; }
+
+      .rail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 72px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 22px 0;
+        background: var(--bg);
+        border-right: 1px solid var(--border);
+        z-index: 10;
+      }
+      .rail-spacer { flex: 1 1 auto; }
+      .rail-link,
+      .rail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        color: var(--muted);
+        background: none;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .rail-link:hover,
+      .rail-btn:hover { background: var(--rail-active); color: var(--ink); opacity: 1; }
+      .rail-link[aria-current='page'] { background: var(--rail-active); color: var(--accent); }
+      .rail-link svg,
+      .rail-btn svg { width: 21px; height: 21px; }
+
+      .content {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 72px 1.5rem 96px;
+      }
+
+      @media (max-width: 768px) {
+        .app-shell { padding-left: 0; }
+        .rail {
+          position: sticky;
+          flex-direction: row;
+          width: 100%;
+          height: auto;
+          padding: 10px 14px;
+          gap: 4px;
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+        }
+        .rail-link,
+        .rail-btn { width: 40px; height: 40px; }
+        .content { padding: 28px 1.25rem 64px; }
+      }
+
+      /* --- Markdown prose (blog posts) --- */
+      .prose { line-height: 1.8; color: var(--body); }
+      .prose h1 { font-size: clamp(1.9rem, 4vw, 2.4rem); color: var(--ink); }
+      .prose h2 { font-size: 1.5rem; margin-top: 2.2rem; color: var(--ink); }
+      .prose h3 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--ink); }
+      .prose p, .prose li { font-size: 1.125rem; }
       .prose ul { padding-left: 1.3rem; }
-      .prose li { margin: 0.3rem 0; }
+      .prose li { margin: 0.35rem 0; }
       .prose blockquote {
         margin: 1.2rem 0;
         padding: 0.4rem 1rem;
-        border-left: 3px solid #646cff;
-        color: #555;
+        border-left: 3px solid var(--accent);
+        color: var(--muted);
         font-style: italic;
       }
       .prose code {
-        background: #f4f4f5;
+        background: var(--chip);
+        color: var(--body);
         padding: 0.1rem 0.35rem;
         border-radius: 4px;
-        font-size: 0.9em;
+        font-size: 0.88em;
+        font-family: var(--font-mono);
       }
       .prose pre {
         background: #1e1e1e;
         color: #d4d4d4;
         padding: 1rem;
-        border-radius: 8px;
+        border-radius: 10px;
         overflow-x: auto;
       }
-      .prose pre code { background: none; padding: 0; }
-      .prose a { color: #646cff; }
+      .prose pre code { background: none; padding: 0; color: inherit; }
+      .prose a { color: var(--accent); }
       .prose img {
         max-width: 100%;
         height: auto;
         display: block;
         margin: 1.5rem auto;
-        border: 1px solid #eee;
-        border-radius: 8px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
       }
     </style>
   </head>

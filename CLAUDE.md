@@ -73,6 +73,10 @@ Runs the **whole stack on a local kind cluster** (namespace `portfolio-local`): 
 
 ## Conventions
 
-- Styling is **inline React styles** plus a small `<style>` block in `apps/web/index.html` (the `.prose` classes for Markdown). No CSS framework — match the surrounding inline-style approach.
+- Styling is **inline React styles** plus a `<style>` block in `apps/web/index.html`. No CSS framework — match the surrounding inline-style approach. The `<style>` block holds what inline styles can't express: CSS custom properties (the theme), the app-shell layout + its responsive `@media` rules (the icon rail → top-bar), and the `.prose` Markdown classes.
+- **Design tokens live in `apps/web/src/theme.ts`** (`colors`, `fontSize`, `radii`, `font`, `measure`) — import these instead of hard-coding hex/sizes. The `colors.*` values are `var(--…)` references, not literals.
+- **Theming** is driven by a `data-theme` attribute on `<html>` (`light`/`dark`). Light + dark palettes are defined as CSS variables in `index.html`; because `colors.*` tokens point at those variables, changing `data-theme` re-themes every inline style at once. The theme toggle lives in the nav rail (`Layout.tsx`) and persists to `localStorage` (`ui-monorepo.theme`); a blocking `<head>` script sets the initial theme (saved pref → `prefers-color-scheme`) **before first paint** to avoid a flash — don't move theme init into React. Use `colors.onAccent`/`colors.accentSolid` for text/background on the accent (not `colors.surface`, which inverts in dark mode).
+- **Web font:** headings and body use **Newsreader** (serif), loaded from Google Fonts in `index.html` with `preconnect` + `display=swap`. This is a deliberate dependency (the editorial look) that reverses the earlier system-ui-only stance — don't "optimise" it back to system fonts. Dates/numbers use the `font.mono` stack for an editorial accent.
+- Nav icons are **dependency-free inline SVGs** in `apps/web/src/icons.tsx` (`stroke="currentColor"` so they follow the theme). No icon library.
 - Shared packages are named `@ui-monorepo/<name>` and depended on with `"*"`.
 - Blog/diagram images live in `apps/web/public/` and are WebP (compressed from source PNGs); reference them as root-absolute paths (`/k8s.webp`).

@@ -1,13 +1,19 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { posts } from '../content';
+import { posts, profile } from '../content';
 import { getPostBody } from '../blog';
+import { colors, fontSize } from '../theme';
 
 export function BlogPost() {
   const { slug } = useParams();
   const post = posts.find((p) => p.slug === slug);
   const body = slug ? getPostBody(slug) : undefined;
+
+  useEffect(() => {
+    document.title = post ? `${post.title} · ${profile.name}` : `Post not found · ${profile.name}`;
+  }, [post]);
 
   if (!post || !body) {
     return (
@@ -22,7 +28,7 @@ export function BlogPost() {
     <article className="prose">
       <Link to="/blog" style={linkStyle}>← Blog</Link>
       <h1 style={{ marginBottom: '0.25rem' }}>{post.title}</h1>
-      <p style={{ color: '#888', marginTop: 0 }}>
+      <p style={{ color: colors.faint, marginTop: 0 }}>
         {new Date(post.date).toLocaleDateString(undefined, {
           year: 'numeric',
           month: 'long',
@@ -33,7 +39,7 @@ export function BlogPost() {
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{body}</ReactMarkdown>
 
       {post.originalUrl && (
-        <p style={{ color: '#888', fontSize: 14, marginTop: '2.5rem' }}>
+        <p style={{ color: colors.faint, fontSize: fontSize.small, marginTop: '2.5rem' }}>
           Originally published at{' '}
           <a href={post.originalUrl} target="_blank" rel="noreferrer" style={linkStyle}>
             riyadennis.com
@@ -45,4 +51,4 @@ export function BlogPost() {
   );
 }
 
-const linkStyle: React.CSSProperties = { color: '#646cff', textDecoration: 'none', fontWeight: 600 };
+const linkStyle: React.CSSProperties = { color: colors.accent, textDecoration: 'none', fontWeight: 600 };

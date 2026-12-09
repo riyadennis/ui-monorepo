@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { Layout } from './Layout';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
@@ -21,16 +21,18 @@ export function App() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
-        <Route path="/playground" element={<Playground />} />
-        <Route path="/playground/rego" element={<RegoPanel />} />
         <Route
-          path="/playground/pbac"
+          path="/playground"
           element={
             <RequireAuth>
-              <PbacPanel />
+              <Outlet />
             </RequireAuth>
           }
-        />
+        >
+          <Route index element={<Playground />} />
+          <Route path="rego" element={<RegoPanel />} />
+          <Route path="pbac" element={<PbacPanel />} />
+        </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
