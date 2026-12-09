@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { posts } from '../content';
-import { colors, fontSize, radii } from '../theme';
+import { colors, font, fontSize, radii } from '../theme';
 
 export function Blog() {
   return (
@@ -13,7 +13,7 @@ export function Blog() {
               <h2 style={{ margin: '0 0 0.25rem', fontSize: fontSize.cardTitle, color: colors.ink }}>{post.title}</h2>
               {post.summary && <p style={{ margin: 0, color: colors.muted }}>{post.summary}</p>}
             </div>
-            <time style={{ color: colors.faint, fontSize: fontSize.small, whiteSpace: 'nowrap' }}>
+            <time style={{ color: colors.faint, fontSize: fontSize.small, fontFamily: font.mono, whiteSpace: 'nowrap' }}>
               {new Date(post.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
             </time>
           </Link>
@@ -28,7 +28,8 @@ const row: React.CSSProperties = {
   justifyContent: 'space-between',
   alignItems: 'baseline',
   gap: '1rem',
-  padding: '1rem 1.25rem',
+  padding: '1.1rem 1.35rem',
+  background: colors.surface,
   border: `1px solid ${colors.border}`,
   borderRadius: radii.lg,
   textDecoration: 'none',

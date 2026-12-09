@@ -1,5 +1,5 @@
 import { experience, profile, skills } from '../content';
-import { colors, fontSize, radii } from '../theme';
+import { colors, font, fontSize, radii } from '../theme';
 
 export function About() {
   return (
@@ -20,7 +20,7 @@ export function About() {
           <div key={`${e.company}-${e.period}`} style={{ borderLeft: `2px solid ${colors.accent}`, paddingLeft: '1rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
               <h3 style={{ margin: 0, fontSize: fontSize.lead }}>{e.role} · {e.company}</h3>
-              <span style={{ color: colors.faint, fontSize: fontSize.small }}>{e.period}</span>
+              <span style={{ color: colors.faint, fontSize: fontSize.small, fontFamily: font.mono }}>{e.period}</span>
             </div>
             <p style={{ margin: '0.4rem 0 0', color: colors.bodyMuted, lineHeight: 1.6 }}>{e.description}</p>
           </div>

@@ -13,9 +13,15 @@ const baseStyle: React.CSSProperties = {
   cursor: 'pointer',
 };
 
+// Colours resolve to the app's theme variables (with hex fallbacks so the
+// component stays usable on its own).
 const variants: Record<NonNullable<ButtonProps['variant']>, React.CSSProperties> = {
-  primary: { background: '#646cff', color: '#fff' },
-  secondary: { background: 'transparent', color: '#646cff', borderColor: '#646cff' },
+  primary: { background: 'var(--accent-solid, #4f46e5)', color: 'var(--on-accent, #fff)' },
+  secondary: {
+    background: 'transparent',
+    color: 'var(--accent, #4f46e5)',
+    borderColor: 'var(--accent, #4f46e5)',
+  },
 };
 
 export function Button({ variant = 'primary', style, ...props }: ButtonProps) {

@@ -27,7 +27,12 @@ export function Projects() {
   );
 }
 
-const card: React.CSSProperties = { border: `1px solid ${colors.border}`, borderRadius: radii.lg, padding: '1.25rem' };
+const card: React.CSSProperties = {
+  background: colors.surface,
+  border: `1px solid ${colors.border}`,
+  borderRadius: radii.lg,
+  padding: '1.4rem',
+};
 
 const tag: React.CSSProperties = {
   background: colors.chip,

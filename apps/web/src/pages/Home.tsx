@@ -25,9 +25,9 @@ const hero: React.CSSProperties = {
 };
 
 const cta: React.CSSProperties = {
-  background: colors.accent,
-  color: colors.surface,
-  padding: '0.55rem 1.1rem',
+  background: colors.accentSolid,
+  color: colors.onAccent,
+  padding: '0.6rem 1.15rem',
   borderRadius: radii.sm,
   textDecoration: 'none',
   fontWeight: 600,

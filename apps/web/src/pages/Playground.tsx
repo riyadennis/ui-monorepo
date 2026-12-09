@@ -36,8 +36,9 @@ export function Playground() {
 const hint: React.CSSProperties = { margin: '0.5rem 0 0', color: colors.faint, fontSize: fontSize.xs };
 
 const card: React.CSSProperties = {
+  background: colors.surface,
   border: `1px solid ${colors.border}`,
   borderRadius: radii.lg,
-  padding: '1.25rem',
+  padding: '1.4rem',
   textDecoration: 'none',
 };
