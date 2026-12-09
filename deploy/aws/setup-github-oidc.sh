@@ -46,13 +46,23 @@ fi
 echo "==> 2/3  Creating / updating the IAM role trust policy"
 # Trust: only GitHub Actions runs from the repos in GITHUB_REPOS may assume the role.
 #
-# We match on the `repository` claim rather than `sub`. On repos with GitHub's
-# immutable-ID subject format, `sub` looks like
-#   repo:owner@<ownerID>/repo@<repoID>:ref:refs/heads/main
-# which breaks a plain "repo:owner/repo:*" StringLike. The `repository` claim
-# stays clean (owner/repo), so StringEquals on it is exact and robust. This
-# trusts any branch/tag from the repos; add a `:ref` condition to restrict further.
-# A list of values in one condition key matches if the claim equals ANY of them.
+# AWS requires a GitHub-OIDC trust policy to constrain `sub` (or
+# `job_workflow_ref`) and rejects conditions "scoped to all" — so matching on
+# `repository` alone fails with MalformedPolicyDocument. We therefore use BOTH:
+#
+#   1. StringEquals on `repository` — the exact gate (the claim is always the
+#      clean "owner/repo", independent of subject format).
+#   2. StringLike on `sub` — to satisfy AWS's mandatory-condition rule. GitHub's
+#      immutable-ID subject looks like
+#        repo:owner@<ownerID>/repo@<repoID>:ref:refs/heads/main
+#      and the legacy one like
+#        repo:owner/repo:ref:refs/heads/main
+#      The pattern "repo:owner*/name*:*" matches both and pins owner+repo, so
+#      it is not "scoped to all". `repository` above remains the tight backstop.
+#
+# Both conditions are ANDed; a list within one key matches if ANY value matches.
+# This trusts any branch/tag from the repos; narrow the `sub` patterns' trailing
+# segment (e.g. ":ref:refs/heads/main") to restrict further.
 
 # JSON array of quoted strings from the arguments: "a", "b", "c"
 json_list() {
@@ -64,6 +74,15 @@ json_list() {
 }
 
 TRUSTED_REPOS_JSON="$(json_list "${GITHUB_REPOS[@]}")"
+
+# `sub` match patterns, one per repo: "repo:owner*/name*:*" matches both the
+# legacy and immutable-ID subject formats (see the note above).
+SUB_PATTERNS=()
+for repo in "${GITHUB_REPOS[@]}"; do
+  SUB_PATTERNS+=("repo:${repo%%/*}*/${repo##*/}*:*")
+done
+TRUSTED_SUBS_JSON="$(json_list "${SUB_PATTERNS[@]}")"
+
 ECR_REPO_ARNS=()
 for repo in "${ECR_REPOS[@]}"; do
   ECR_REPO_ARNS+=("arn:aws:ecr-public::${ACCOUNT_ID}:repository/${repo}")
@@ -82,6 +101,9 @@ TRUST_POLICY=$(cat <<JSON
         "StringEquals": {
           "${OIDC_URL}:aud": "sts.amazonaws.com",
           "${OIDC_URL}:repository": [ ${TRUSTED_REPOS_JSON} ]
+        },
+        "StringLike": {
+          "${OIDC_URL}:sub": [ ${TRUSTED_SUBS_JSON} ]
         }
       }
     }
