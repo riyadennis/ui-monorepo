@@ -3,6 +3,7 @@ import { PbacApiError, PbacClient } from '@ui-monorepo/pbac';
 import type { Definition, Effect, Op, Policy, Rule } from '@ui-monorepo/pbac';
 import { Button } from '@ui-monorepo/ui';
 import { useAuth } from './auth';
+import { colors } from './theme';
 
 const OPS: Op[] = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'in', 'nin', 'matches', 'exists'];
 
@@ -364,7 +365,7 @@ const remove: React.CSSProperties = {
 const linkButton: React.CSSProperties = {
   border: 'none',
   background: 'none',
-  color: '#646cff',
+  color: colors.accent,
   cursor: 'pointer',
   fontSize: 14,
   padding: 0,

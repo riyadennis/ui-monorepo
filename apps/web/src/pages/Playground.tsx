@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { colors, fontSize, radii } from '../theme';
 
 const tools: { to: string; title: string; description: string; hint?: string }[] = [
   {
@@ -17,13 +18,13 @@ const tools: { to: string; title: string; description: string; hint?: string }[]
 export function Playground() {
   return (
     <div>
-      <h1 style={{ fontSize: '2rem', marginTop: 0 }}>Playground</h1>
-      <p style={{ color: '#555' }}>Interactive demos built on this monorepo's packages.</p>
+      <h1 style={{ fontSize: fontSize.h1, marginTop: 0 }}>Playground</h1>
+      <p style={{ color: colors.muted }}>Interactive demos built on this monorepo's packages.</p>
       <div style={{ display: 'grid', gap: '1rem' }}>
         {tools.map((t) => (
           <Link key={t.to} to={t.to} style={card}>
-            <h3 style={{ margin: '0 0 0.4rem', color: '#1a1a1a' }}>{t.title} →</h3>
-            <p style={{ margin: 0, color: '#555', lineHeight: 1.6 }}>{t.description}</p>
+            <h2 style={{ margin: '0 0 0.4rem', fontSize: fontSize.cardTitle, color: colors.ink }}>{t.title} →</h2>
+            <p style={{ margin: 0, color: colors.muted, lineHeight: 1.6 }}>{t.description}</p>
             {t.hint && <p style={hint}>{t.hint}</p>}
           </Link>
         ))}
@@ -32,11 +33,11 @@ export function Playground() {
   );
 }
 
-const hint: React.CSSProperties = { margin: '0.5rem 0 0', color: '#888', fontSize: 13 };
+const hint: React.CSSProperties = { margin: '0.5rem 0 0', color: colors.faint, fontSize: fontSize.xs };
 
 const card: React.CSSProperties = {
-  border: '1px solid #eee',
-  borderRadius: 10,
+  border: `1px solid ${colors.border}`,
+  borderRadius: radii.lg,
   padding: '1.25rem',
   textDecoration: 'none',
 };

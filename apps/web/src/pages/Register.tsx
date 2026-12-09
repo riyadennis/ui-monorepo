@@ -5,6 +5,7 @@ import { IdentityApiError } from '@ui-monorepo/identity';
 import { Button } from '@ui-monorepo/ui';
 import { safeNext, useAuth } from '../auth';
 import { errorText, field, form, input, label } from './authStyles';
+import { colors } from '../theme';
 
 export function Register() {
   const { status, register } = useAuth();
@@ -101,7 +102,7 @@ export function Register() {
 
       <p style={{ color: '#555', marginTop: '1.25rem' }}>
         Already have an account?{' '}
-        <Link to={`/login?next=${encodeURIComponent(next)}`} style={{ color: '#646cff' }}>
+        <Link to={`/login?next=${encodeURIComponent(next)}`} style={{ color: colors.accent }}>
           Sign in
         </Link>
       </p>

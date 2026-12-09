@@ -7,10 +7,23 @@
     <title>Riya Dennis</title>
     <style>
       * { box-sizing: border-box; }
-      body { margin: 0; background: #fff; }
+      body {
+        margin: 0;
+        background: #fff;
+        font-size: 18px;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      a { transition: opacity 0.15s ease; }
       a:hover { opacity: 0.85; }
+      /* Keyboard focus is visible even though controls are styled inline. */
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid #4f46e5;
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
       .prose { line-height: 1.75; color: #2a2a2a; }
-      .prose h1 { font-size: 2rem; }
+      .prose h1 { font-size: clamp(1.6rem, 4vw, 2rem); }
       .prose h2 { font-size: 1.4rem; margin-top: 2rem; }
       .prose h3 { font-size: 1.15rem; margin-top: 1.5rem; }
       .prose p, .prose li { font-size: 1.02rem; }
@@ -19,7 +32,7 @@
       .prose blockquote {
         margin: 1.2rem 0;
         padding: 0.4rem 1rem;
-        border-left: 3px solid #646cff;
+        border-left: 3px solid #4f46e5;
         color: #555;
         font-style: italic;
       }
@@ -37,7 +50,7 @@
         overflow-x: auto;
       }
       .prose pre code { background: none; padding: 0; }
-      .prose a { color: #646cff; }
+      .prose a { color: #4f46e5; }
       .prose img {
         max-width: 100%;
         height: auto;

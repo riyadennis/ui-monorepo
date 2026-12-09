@@ -1,19 +1,38 @@
+import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { profile, socials } from './content';
 import { loginPath, useAuth } from './auth';
+import { colors, fontSize, measure, radii } from './theme';
 
 const navItems = [
   { to: '/', label: 'Home', end: true },
   { to: '/about', label: 'About' },
   { to: '/projects', label: 'Projects' },
-  { to: '/playground', label: 'Playground' },
   { to: '/blog', label: 'Blog' },
 ];
+
+// Per-route document titles. Dynamic routes (/blog/:slug) set their own.
+const pageTitles: Record<string, string> = {
+  '/': `${profile.name} — ${profile.tagline}`,
+  '/about': `About · ${profile.name}`,
+  '/projects': `Projects · ${profile.name}`,
+  '/blog': `Blog · ${profile.name}`,
+  '/login': `Sign in · ${profile.name}`,
+  '/register': `Register · ${profile.name}`,
+};
 
 export function Layout() {
   const { status, user, logout } = useAuth();
   const location = useLocation();
   const onAuthPage = location.pathname === '/login' || location.pathname === '/register';
+
+  useEffect(() => {
+    const path = location.pathname;
+    if (path.startsWith('/blog/')) return; // BlogPost owns its own title.
+    document.title =
+      pageTitles[path] ??
+      (path.startsWith('/playground') ? `Playground · ${profile.name}` : profile.name);
+  }, [location.pathname]);
 
   return (
     <div style={page}>
@@ -29,7 +48,10 @@ export function Layout() {
           ))}
           {status === 'authenticated' && user ? (
             <span style={account}>
-              <span style={{ color: '#555', fontSize: 14 }}>{user.email}</span>
+              <NavLink to="/playground" style={navLinkStyle}>
+                Playground
+              </NavLink>
+              <span style={{ color: colors.muted, fontSize: fontSize.small }}>{user.email}</span>
               <span style={roleBadge(user.role === 'admin')}>{user.role}</span>
               <button onClick={logout} style={signOut}>
                 Sign out
@@ -64,16 +86,18 @@ export function Layout() {
 function navLinkStyle({ isActive }: { isActive: boolean }): React.CSSProperties {
   return {
     textDecoration: 'none',
-    fontWeight: 600,
+    fontWeight: isActive ? 700 : 600,
     fontSize: 15,
-    color: isActive ? '#646cff' : '#555',
+    color: isActive ? colors.accent : colors.muted,
+    paddingBottom: 2,
+    borderBottom: `2px solid ${isActive ? colors.accent : 'transparent'}`,
   };
 }
 
 const page: React.CSSProperties = {
   fontFamily: 'system-ui, -apple-system, sans-serif',
-  color: '#1a1a1a',
-  maxWidth: 760,
+  color: colors.ink,
+  maxWidth: measure,
   margin: '0 auto',
   padding: '0 1.5rem',
   minHeight: '100vh',
@@ -88,10 +112,10 @@ const header: React.CSSProperties = {
   flexWrap: 'wrap',
   gap: '0.75rem',
   padding: '1.5rem 0',
-  borderBottom: '1px solid #eee',
+  borderBottom: `1px solid ${colors.border}`,
 };
 
-const brand: React.CSSProperties = { fontWeight: 800, fontSize: 18, color: '#1a1a1a' };
+const brand: React.CSSProperties = { fontWeight: 800, fontSize: 18, color: colors.ink };
 
 const nav: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' };
 
@@ -99,11 +123,11 @@ const account: React.CSSProperties = { display: 'flex', alignItems: 'center', ga
 
 function roleBadge(admin: boolean): React.CSSProperties {
   return {
-    background: admin ? '#fff4e0' : '#f0f0ff',
-    color: admin ? '#a35d00' : '#4a4ac0',
+    background: admin ? colors.adminSoft : colors.accentSoft,
+    color: admin ? colors.adminText : colors.accentSoftText,
     padding: '0.15rem 0.55rem',
-    borderRadius: 999,
-    fontSize: 12,
+    borderRadius: radii.pill,
+    fontSize: fontSize.xxs,
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
@@ -114,7 +138,7 @@ const signOut: React.CSSProperties = {
   border: 'none',
   background: 'none',
   padding: 0,
-  color: '#555',
+  color: colors.muted,
   fontWeight: 600,
   fontSize: 15,
   cursor: 'pointer',
@@ -129,9 +153,9 @@ const footer: React.CSSProperties = {
   flexWrap: 'wrap',
   gap: '0.75rem',
   padding: '1.5rem 0',
-  borderTop: '1px solid #eee',
-  color: '#777',
-  fontSize: 14,
+  borderTop: `1px solid ${colors.border}`,
+  color: colors.subtle,
+  fontSize: fontSize.small,
 };
 
-const footerLink: React.CSSProperties = { color: '#646cff', textDecoration: 'none' };
+const footerLink: React.CSSProperties = { color: colors.accent, textDecoration: 'none' };
