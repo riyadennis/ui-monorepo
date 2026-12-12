@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Riya Dennis — backend systems engineer specialising in Go and Kubernetes." />
+    <meta name="description" content="Riya Dennis — Go engineer building secure backends with AI in the loop." />
     <title>Riya Dennis</title>
 
     <!-- Set the theme before first paint to avoid a flash of the wrong theme. -->
@@ -59,11 +59,11 @@
       :root[data-theme='dark'] {
         --bg: #1b1a17;
         --surface: #232220;
-        --ink: #e9e6df;
-        --body: #cfcbc2;
-        --body-muted: #b7b2a8;
-        --muted: #968f85;
-        --subtle: #7f796f;
+        --ink: #f6f3ed;
+        --body: #e5e1d8;
+        --body-muted: #cfcabf;
+        --muted: #a9a298;
+        --subtle: #8b857b;
         --faint: #6b655c;
         --border: #302e29;
         --rail-active: #2a2824;
@@ -92,6 +92,20 @@
         text-rendering: optimizeLegibility;
         transition: background 0.2s ease, color 0.2s ease;
       }
+      /* Dark-theme ambient background: the icon field, heavily dimmed by a
+         near-opaque --bg overlay so it reads as a texture, not a distraction.
+         Light theme keeps the clean paper background. The overlay colour must
+         match --bg (#1b1a17) exactly so the page tone is unchanged. */
+      :root[data-theme='dark'] body {
+        background-image:
+          linear-gradient(rgba(27, 26, 23, 0.86), rgba(27, 26, 23, 0.86)),
+          url('/icons-bg.webp');
+        background-position: center;
+        background-size: cover;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+      }
+
       h1, h2, h3 { color: var(--ink); line-height: 1.2; }
       a { color: var(--accent); transition: opacity 0.15s ease; }
       a:hover { opacity: 0.8; }

@@ -2,20 +2,20 @@
 
 export const profile = {
   name: 'Riya Dennis',
-  tagline: 'Backend systems engineer — Go & Kubernetes',
-  bio: `I have over 12 years of experience in designing and developing backend systems for web and mobile applications. The technologies I am passionate about are Go and Kubernetes which enable me to engineer solutions that are highly performant and scalable, and can be developed efficiently and deployed to the cloud. I am an avid learner and am continuously looking for opportunities to learn new technologies and approaches. I am also committed to sharing my knowledge and actively mentor and coach junior members of my team and organization. Culture and collaboration are the key values I stand for. I believe with the right people and technology we can make the world a better place.`,
+  tagline: 'Go engineer building secure backends with AI in the loop',
+  bio: `I have over 12 years of experience designing and developing backend systems for web and mobile applications. I work mainly in Go, with a growing focus on building systems that are secure by design and on using AI throughout the development process to engineer solutions that are performant, reliable, and shipped efficiently. I am an avid learner, continuously exploring new technologies and approaches — and committed to sharing what I learn by mentoring and coaching junior members of my team and organisation. Culture and collaboration are the values I stand for: I believe that with the right people and technology, we can make the world a better place.`,
 };
 
 export const skills: string[] = [
   'Go',
-  'Kubernetes',
-  'Kafka',
-  'PostgreSQL',
-  'Argo CD',
-  'Docker Compose',
+  'Secure systems design',
+  'AI-assisted development',
   'Microservices',
+  'PostgreSQL',
+  'Kafka',
   'AWS',
   'CI/CD (SonarQube, CircleCI, Helm)',
+  'Kubernetes',
   'Test-driven development',
 ];
 
