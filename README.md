@@ -44,6 +44,15 @@ which needs two backends running locally. The Vite dev server proxies to them, s
 
 See each backend's README for its full env and how to start it.
 
+### Runtime auth flow
+
+How a request carries identity from the browser through nginx to the two backends — sign-in
+against identity-server, then bearer-token calls to pbac:
+
+![Runtime auth flow: browser → nginx proxy → identity-server (login, /user/me) and pbac (JWT-verified /policies)](docs/runtime-auth-flow.png)
+
+> Source: [`docs/runtime-auth-flow.excalidraw`](docs/runtime-auth-flow.excalidraw) (edit this, then re-export the PNG).
+
 ## Scripts (run from the repo root)
 
 | Command             | Description                                   |

@@ -53,6 +53,8 @@ The proxy is defined twice and the two must stay in sync:
 
 The API consumes **structured policy definitions** (module/default/rules with field/op/value condition trees) and compiles them to Rego server-side; `@ui-monorepo/pbac/types.ts` mirrors those Go models. `@ui-monorepo/identity/types.ts` mirrors identity-server's `store.Token`, the `/user/me` profile and `foundation.Response` (error body `{status, message, "error-code"}`).
 
+**Keep the auth-flow diagram in sync.** The runtime auth flow is illustrated in `README.md` by `docs/runtime-auth-flow.png`, whose editable source is `docs/runtime-auth-flow.excalidraw`. When you change anything in this Auth section's flow — the proxy prefixes/upstreams, the token issue/verify handshake, which routes `RequireAuth` guards, `/user/me` loading, the 401 → `/login?next=` redirect, or the `evaluate` subject injection — regenerate the diagram (edit the `.excalidraw`, re-export the PNG; the `excalidraw-diagram` skill can rebuild it) and update the PNG so the README stays accurate.
+
 **Blog posts are Markdown loaded at build time.** Post bodies live in `apps/web/src/posts/*.md`; `apps/web/src/blog.ts` loads them via Vite's `import.meta.glob('./posts/*.md', { query: '?raw', eager: true })` and `BlogPost.tsx` renders them with `react-markdown`. Post **metadata** (slug, title, date) lives separately in `apps/web/src/content.ts` — the slug must match the `.md` filename. All site content (bio, experience, projects, posts, socials) is centralized in `content.ts`.
 
 ## Deployment
