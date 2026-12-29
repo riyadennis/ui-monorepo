@@ -56,6 +56,15 @@ export const PlaygroundIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+export const UploadIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M6 3h8l4 4v14H6z" />
+    <path d="M14 3v4h4" />
+    <path d="M12 18v-6" />
+    <path d="m9.5 14.5 2.5-2.5 2.5 2.5" />
+  </Icon>
+);
+
 export const SunIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <circle cx="12" cy="12" r="4" />

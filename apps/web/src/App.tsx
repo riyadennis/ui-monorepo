@@ -8,6 +8,7 @@ import { BlogPost } from './pages/BlogPost';
 import { Playground } from './pages/Playground';
 import { RegoPanel } from './RegoPanel';
 import { PbacPanel } from './PbacPanel';
+import { UploadPanel } from './UploadPanel';
 import { RequireAuth } from './RequireAuth';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
@@ -32,6 +33,7 @@ export function App() {
           <Route index element={<Playground />} />
           <Route path="rego" element={<RegoPanel />} />
           <Route path="pbac" element={<PbacPanel />} />
+          <Route path="upload" element={<UploadPanel />} />
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

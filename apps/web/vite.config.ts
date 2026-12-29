@@ -10,7 +10,9 @@ export default defineConfig({
     // Only these specific prefixes are proxied (there is deliberately no bare `/api` rule).
     proxy: {
       '/api/identity': {
-        target: 'http://localhost:8090',
+        // Local zarf stack (ingestion-service's docker-compose) publishes the
+        // bundled identity-server REST on :8095. Standalone identity-server is :8090.
+        target: 'http://localhost:8095',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/identity/, ''),
       },
@@ -18,6 +20,12 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/pbac/, ''),
+      },
+      '/api/ingestion': {
+        // Local zarf stack publishes the gql-server on :8093 (go-run path is :9092).
+        target: 'http://localhost:8093',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/ingestion/, ''),
       },
     },
   },
