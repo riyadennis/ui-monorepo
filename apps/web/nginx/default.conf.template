@@ -6,8 +6,9 @@
 # DEFINED in the container. The ones used here:
 #   NGINX_LOCAL_RESOLVERS  set by 15-local-resolvers.envsh when
 #                          NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 (from /etc/resolv.conf)
-#   IDENTITY_UPSTREAM      host:port of identity-server (default identity-server:8090)
-#   PBAC_UPSTREAM          host:port of pbac            (default pbac:8080)
+#   IDENTITY_UPSTREAM      host:port of identity-server      (default identity-server:8090)
+#   PBAC_UPSTREAM          host:port of pbac                 (default pbac:8080)
+#   INGESTION_UPSTREAM     host:port of ingestion gql server (default ingestion-gql-service:8093)
 # Everything else is an nginx runtime variable and must stay lower-case
 # without braces (e.g. $host, $identity_upstream), so envsubst leaves it alone.
 #
@@ -76,6 +77,25 @@ server {
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_connect_timeout 5s;
         proxy_read_timeout 60s;
+    }
+
+    # /api/ingestion/<rest> -> http://$INGESTION_UPSTREAM/<rest> (prefix stripped, query kept).
+    # Uploads go here; the ingestion-service accepts up to 100 MB, so raise the
+    # body limit for this location (the server default above is 1m).
+    location /api/ingestion/ {
+        set $ingestion_upstream ${INGESTION_UPSTREAM};
+        rewrite ^/api/ingestion/(.*)$ /$1 break;
+        proxy_pass http://$ingestion_upstream;
+
+        client_max_body_size 100m;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 120s;
     }
 
     # Any other /api path is not a page: don't fall through to the SPA.

@@ -13,6 +13,7 @@ import {
   SignInIcon,
   SignOutIcon,
   SunIcon,
+  UploadIcon,
   UserIcon,
 } from './icons';
 
@@ -81,9 +82,19 @@ export function Layout() {
           </NavLink>
         ))}
         {status === 'authenticated' && user && (
-          <NavLink to="/playground" className="rail-link" aria-label="Playground" title="Playground">
-            <PlaygroundIcon />
-          </NavLink>
+          <>
+            <NavLink to="/playground" className="rail-link" aria-label="Playground" title="Playground">
+              <PlaygroundIcon />
+            </NavLink>
+            <NavLink
+              to="/playground/upload"
+              className="rail-link"
+              aria-label="Upload a file"
+              title="Upload a file"
+            >
+              <UploadIcon />
+            </NavLink>
+          </>
         )}
 
         <span className="rail-spacer" />
