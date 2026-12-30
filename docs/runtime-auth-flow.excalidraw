@@ -47,8 +47,8 @@
       "y": 76,
       "width": 760,
       "height": 22,
-      "text": "ui-monorepo · how a request crosses the single-origin seam to two Go backends",
-      "originalText": "ui-monorepo · how a request crosses the single-origin seam to two Go backends",
+      "text": "ui-monorepo · how a request crosses the single-origin seam to three Go backends",
+      "originalText": "ui-monorepo · how a request crosses the single-origin seam to three Go backends",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "left",
@@ -82,10 +82,10 @@
       "id": "summary",
       "x": 62,
       "y": 112,
-      "width": 1000,
+      "width": 1120,
       "height": 22,
-      "text": "Flow:  Browser  →  same-origin proxy (strips /api/*)  →  identity-server / pbac  →  Postgres",
-      "originalText": "Flow:  Browser  →  same-origin proxy (strips /api/*)  →  identity-server / pbac  →  Postgres",
+      "text": "Flow:  Browser  →  same-origin proxy (strips /api/*)  →  identity-server / pbac / ingestion  →  Postgres · object store",
+      "originalText": "Flow:  Browser  →  same-origin proxy (strips /api/*)  →  identity-server / pbac / ingestion  →  Postgres · object store",
       "fontSize": 16,
       "fontFamily": 3,
       "textAlign": "left",
@@ -303,9 +303,9 @@
       "x": 90,
       "y": 252,
       "width": 180,
-      "height": 36,
-      "text": "SPA Pages & Panels\nRegoPanel · PbacPanel",
-      "originalText": "SPA Pages & Panels\nRegoPanel · PbacPanel",
+      "height": 54,
+      "text": "SPA Pages & Panels\nRegoPanel · PbacPanel\nUploadPanel",
+      "originalText": "SPA Pages & Panels\nRegoPanel · PbacPanel\nUploadPanel",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
@@ -358,6 +358,10 @@
         {
           "id": "authText",
           "type": "text"
+        },
+        {
+          "id": "aUpload",
+          "type": "arrow"
         }
       ],
       "link": null,
@@ -430,6 +434,14 @@
         {
           "id": "proxyText",
           "type": "text"
+        },
+        {
+          "id": "aUpload",
+          "type": "arrow"
+        },
+        {
+          "id": "aIgRoute",
+          "type": "arrow"
         }
       ],
       "link": null,
@@ -502,6 +514,10 @@
         {
           "id": "idText",
           "type": "text"
+        },
+        {
+          "id": "aIgVerify",
+          "type": "arrow"
         }
       ],
       "link": null,
@@ -1414,7 +1430,7 @@
       "x": 895,
       "y": 500,
       "width": 715,
-      "height": 120,
+      "height": 90,
       "strokeColor": "#dc2626",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
@@ -1438,15 +1454,15 @@
         ],
         [
           0,
-          60
+          45
         ],
         [
           -715,
-          60
+          45
         ],
         [
           -715,
-          -60
+          -45
         ]
       ],
       "startBinding": {
@@ -1472,10 +1488,10 @@
       "id": "a401Lbl",
       "x": 380,
       "y": 542,
-      "width": 420,
+      "width": 440,
       "height": 18,
-      "text": "401 → handleUnauthorized() → logout → /login?next=<path>",
-      "originalText": "401 → handleUnauthorized() → logout → /login?next=<path>",
+      "text": "401 (pbac · ingestion) → handleUnauthorized() → /login?next=<path>",
+      "originalText": "401 (pbac · ingestion) → handleUnauthorized() → /login?next=<path>",
       "fontSize": 12,
       "fontFamily": 3,
       "textAlign": "left",
@@ -1545,7 +1561,7 @@
       "type": "text",
       "id": "ev1Title",
       "x": 70,
-      "y": 650,
+      "y": 800,
       "width": 400,
       "height": 18,
       "text": "JWT claims  (iss/aud must line up, or pbac rejects)",
@@ -1582,7 +1598,7 @@
       "type": "rectangle",
       "id": "ev1Box",
       "x": 70,
-      "y": 678,
+      "y": 828,
       "width": 380,
       "height": 150,
       "strokeColor": "#1e293b",
@@ -1612,7 +1628,7 @@
       "type": "text",
       "id": "ev1Text",
       "x": 90,
-      "y": 694,
+      "y": 844,
       "width": 340,
       "height": 118,
       "text": "{\n  \"iss\":   \"identity-server\",\n  \"aud\":   \"pbac\",\n  \"email\": \"riya@example.com\",\n  \"role\":  \"admin\"\n}",
@@ -1649,7 +1665,7 @@
       "type": "text",
       "id": "ev2Title",
       "x": 520,
-      "y": 650,
+      "y": 800,
       "width": 520,
       "height": 18,
       "text": "Structured policy def  →  pbac compiles to Rego server-side",
@@ -1686,7 +1702,7 @@
       "type": "rectangle",
       "id": "ev2Box",
       "x": 520,
-      "y": 678,
+      "y": 828,
       "width": 470,
       "height": 180,
       "strokeColor": "#1e293b",
@@ -1716,7 +1732,7 @@
       "type": "text",
       "id": "ev2Text",
       "x": 540,
-      "y": 694,
+      "y": 844,
       "width": 430,
       "height": 148,
       "text": "{\n  \"module\": \"authz\",\n  \"default\": false,\n  \"rules\": [\n    { \"effect\": \"allow\",\n      \"when\": { \"field\": \"subject.role\",\n                \"op\": \"eq\", \"value\": \"admin\" } }\n  ]\n}",
@@ -1753,7 +1769,7 @@
       "type": "text",
       "id": "ev2Note",
       "x": 1040,
-      "y": 694,
+      "y": 844,
       "width": 360,
       "height": 80,
       "text": "If input omits subject,\npbac injects {id, email, role}\nfrom the verified token — so\nsubject.role tests the caller.",
@@ -1785,6 +1801,497 @@
       "roundness": null,
       "updated": 1797936093284,
       "autoResize": true
+    },
+    {
+      "backgroundColor": "#a7f3d0",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600000,
+      "version": 1,
+      "versionNonce": 81205853,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [
+        {
+          "id": "igText",
+          "type": "text"
+        },
+        {
+          "id": "aIgRoute",
+          "type": "arrow"
+        },
+        {
+          "id": "aIgVerify",
+          "type": "arrow"
+        },
+        {
+          "id": "aIgStore",
+          "type": "arrow"
+        }
+      ],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803482,
+      "index": "aj",
+      "type": "rectangle",
+      "roundness": {
+        "type": 3
+      },
+      "id": "igBox",
+      "x": 770,
+      "y": 570,
+      "width": 250,
+      "height": 100,
+      "strokeColor": "#047857"
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600001,
+      "version": 1,
+      "versionNonce": 936282287,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803482,
+      "index": "ak",
+      "type": "text",
+      "id": "igText",
+      "x": 775,
+      "y": 592,
+      "width": 240,
+      "height": 72,
+      "text": "ingestion-service (gql) :8093\nsingleUpload (multipart)\nverifies token via identity gRPC\nstores file → object storage",
+      "originalText": "ingestion-service (gql) :8093\nsingleUpload (multipart)\nverifies token via identity gRPC\nstores file → object storage",
+      "fontSize": 13,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#065f46",
+      "containerId": "igBox",
+      "lineHeight": 1.25,
+      "roundness": null,
+      "autoResize": true
+    },
+    {
+      "backgroundColor": "#dbeafe",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600002,
+      "version": 1,
+      "versionNonce": 1737161312,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [
+        {
+          "id": "storeText",
+          "type": "text"
+        },
+        {
+          "id": "aIgStore",
+          "type": "arrow"
+        }
+      ],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803482,
+      "index": "al",
+      "type": "rectangle",
+      "roundness": {
+        "type": 3
+      },
+      "id": "storeBox",
+      "x": 1192,
+      "y": 585,
+      "width": 230,
+      "height": 85,
+      "strokeColor": "#1e40af"
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600003,
+      "version": 1,
+      "versionNonce": 946608737,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803482,
+      "index": "am",
+      "type": "text",
+      "id": "storeText",
+      "x": 1200,
+      "y": 612,
+      "width": 214,
+      "height": 36,
+      "text": "Object storage\nMinIO / S3",
+      "originalText": "Object storage\nMinIO / S3",
+      "fontSize": 13,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#1e40af",
+      "containerId": "storeBox",
+      "lineHeight": 1.25,
+      "roundness": null,
+      "autoResize": true
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600004,
+      "version": 1,
+      "versionNonce": 642330159,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803483,
+      "index": "an",
+      "type": "arrow",
+      "id": "aUpload",
+      "x": 292,
+      "y": 432,
+      "width": 146,
+      "height": 40,
+      "strokeColor": "#047857",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          146,
+          -40
+        ]
+      ],
+      "startBinding": {
+        "elementId": "authBox",
+        "focus": 0,
+        "gap": 3
+      },
+      "endBinding": {
+        "elementId": "proxyBox",
+        "focus": 0,
+        "gap": 3
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null,
+      "roundness": null
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600005,
+      "version": 1,
+      "versionNonce": 1715339407,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803483,
+      "index": "ao",
+      "type": "text",
+      "id": "aUploadLbl",
+      "x": 300,
+      "y": 450,
+      "width": 170,
+      "height": 18,
+      "text": "multipart + Bearer JWT",
+      "originalText": "multipart + Bearer JWT",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "strokeColor": "#047857",
+      "containerId": null,
+      "lineHeight": 1.25,
+      "roundness": null,
+      "autoResize": true
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600006,
+      "version": 1,
+      "versionNonce": 1452901408,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803483,
+      "index": "ap",
+      "type": "arrow",
+      "id": "aIgRoute",
+      "x": 640,
+      "y": 392,
+      "width": 128,
+      "height": 203,
+      "strokeColor": "#047857",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          45,
+          118
+        ],
+        [
+          45,
+          203
+        ],
+        [
+          128,
+          203
+        ]
+      ],
+      "startBinding": {
+        "elementId": "proxyBox",
+        "focus": 0,
+        "gap": 3
+      },
+      "endBinding": {
+        "elementId": "igBox",
+        "focus": 0,
+        "gap": 3
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null,
+      "roundness": null
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600007,
+      "version": 1,
+      "versionNonce": 1558985626,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803483,
+      "index": "aq",
+      "type": "text",
+      "id": "aIgRouteLbl",
+      "x": 585,
+      "y": 512,
+      "width": 150,
+      "height": 18,
+      "text": "/api/ingestion → :8093",
+      "originalText": "/api/ingestion → :8093",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "strokeColor": "#64748b",
+      "containerId": null,
+      "lineHeight": 1.25,
+      "roundness": null,
+      "autoResize": true
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600008,
+      "version": 1,
+      "versionNonce": 1275594202,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803483,
+      "index": "ar",
+      "type": "arrow",
+      "id": "aIgVerify",
+      "x": 770,
+      "y": 600,
+      "width": 28,
+      "height": 300,
+      "strokeColor": "#047857",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -28,
+          0
+        ],
+        [
+          -28,
+          -300
+        ],
+        [
+          0,
+          -300
+        ]
+      ],
+      "startBinding": {
+        "elementId": "igBox",
+        "focus": 0,
+        "gap": 3
+      },
+      "endBinding": {
+        "elementId": "idBox",
+        "focus": 0,
+        "gap": 3
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null,
+      "roundness": null
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600009,
+      "version": 1,
+      "versionNonce": 370656560,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803483,
+      "index": "as",
+      "type": "text",
+      "id": "aIgVerifyLbl",
+      "x": 548,
+      "y": 630,
+      "width": 150,
+      "height": 18,
+      "text": "verify token (gRPC /Me)",
+      "originalText": "verify token (gRPC /Me)",
+      "fontSize": 12,
+      "fontFamily": 3,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "strokeColor": "#64748b",
+      "containerId": null,
+      "lineHeight": 1.25,
+      "roundness": null,
+      "autoResize": true
+    },
+    {
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 600010,
+      "version": 1,
+      "versionNonce": 1365896972,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": [],
+      "link": null,
+      "locked": false,
+      "frameId": null,
+      "updated": 1798554803483,
+      "index": "at",
+      "type": "arrow",
+      "id": "aIgStore",
+      "x": 1020,
+      "y": 615,
+      "width": 170,
+      "height": 12,
+      "strokeColor": "#1e40af",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          170,
+          12
+        ]
+      ],
+      "startBinding": {
+        "elementId": "igBox",
+        "focus": 0,
+        "gap": 3
+      },
+      "endBinding": {
+        "elementId": "storeBox",
+        "focus": 0,
+        "gap": 3
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "lastCommittedPoint": null,
+      "roundness": null
     }
   ],
   "appState": {
